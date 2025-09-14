@@ -198,9 +198,9 @@ setPortageProfile() {
     FLAVOR="${2:-gnome}"
     if [ "$FLAVOR" == "xfce" ] || [ "$FLAVOR" == "gnome" ]; then
         # Select desktop/gnome/systemd profile
-        chrootCmd "${CHROOT_DIR}" "eselect profile set default/linux/amd64/17.1/desktop/gnome/systemd"
+        chrootCmd "${CHROOT_DIR}" "eselect profile set default/linux/amd64/23.0/desktop/gnome/systemd"
     else
         # Select default systemd profile
-        chrootCmd "${CHROOT_DIR}" "eselect profile set default/linux/amd64/17.1/systemd"
+        chrootCmd "${CHROOT_DIR}" "eselect profile set default/linux/amd64/23.0/systemd"
     fi
 }
