@@ -15,8 +15,9 @@ FLAVOR="${3:-gnome}"
 [ -z "${CACHE_DIR}" ] && CACHE_DIR="/tmp"
 mkdir -p "${CACHE_DIR}"
 
-GPG_KEYRING="$(readlink -f ${CACHE_DIR}/gentoo-trustedkeys.gpg)"
-GPG_OPTS="--no-default-keyring --keyring $GPG_KEYRING"
+# GPG_KEYRING="$(readlink -f ${CACHE_DIR}/gentoo-trustedkeys.gpg)"
+# GPG_OPTS="--no-default-keyring --keyring $GPG_KEYRING"
+GPG_OPTS=""
 
 # shellcheck source=scripts/distribution.sh
 . ${TEMPLATE_CONTENT_DIR}/distribution.sh
