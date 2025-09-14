@@ -29,7 +29,7 @@ if ! [ -f "${INSTALLDIR}/etc/.prepared_base" ]; then
     PORTAGE_DIR="${CACHE_DIR}/portage"
 
     echo "  --> Importing Gentoo keys..."
-    gpg $GPG_OPTS --import "${TEMPLATE_CONTENT_DIR}/../keys/gentoo-release.asc.20200704"
+    gpg $GPG_OPTS --import "${TEMPLATE_CONTENT_DIR}/../keys/gentoo-release.asc.20250806"
 
     ## STAGE3
     if ! [ -f "${INSTALLDIR}/etc/.extracted_stage3" ]; then
