@@ -151,16 +151,17 @@ setupQubesOverlay() {
     cat > "${CHROOT_DIR}/etc/portage/repos.conf/qubes.conf" <<EOF
 [qubes]
 location = /var/db/repos/qubes
-sync-uri = https://github.com/fepitre/qubes-gentoo.git
+sync-uri = https://codeberg.org/saces/qubes-gentoo-23.git
 sync-type = git
-sync-git-verify-commit-signature = true
+sync-git-verify-commit-signature = false
 sync-openpgp-key-path = /usr/share/openpgp-keys/9FA64B92F95E706BF28E2CA6484010B5CDC576E2.asc
 sync-openpgp-key-refresh = false
 auto-sync = yes
 EOF
-    if [ -n "$RELEASE" ] && [[ $RELEASE =~ ^[1-9]+\.[0-9]+$ ]]; then
-        echo "sync-git-clone-extra-opts = --branch release$RELEASE" >> "${CHROOT_DIR}/etc/portage/repos.conf/qubes.conf"
-    fi
+    # this is a monobranch repos
+    #if [ -n "$RELEASE" ] && [[ $RELEASE =~ ^[1-9]+\.[0-9]+$ ]]; then
+    #    echo "sync-git-clone-extra-opts = --branch release$RELEASE" >> "${CHROOT_DIR}/etc/portage/repos.conf/qubes.conf"
+    #fi
 
     # Add @fepitre's key
     cp "${TEMPLATE_CONTENT_DIR}/../keys/9FA64B92F95E706BF28E2CA6484010B5CDC576E2.asc" "${CHROOT_DIR}/usr/share/openpgp-keys/9FA64B92F95E706BF28E2CA6484010B5CDC576E2.asc"
