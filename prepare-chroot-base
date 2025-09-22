@@ -102,6 +102,7 @@ if ! [ -f "${INSTALLDIR}/etc/.prepared_base" ]; then
         cat >> "${INSTALLDIR}/etc/portage/make.conf" << EOF
 ACCEPT_KEYWORDS="amd64"
 ACCEPT_LICENSE="*"
+VIDEO_CARDS=""
 EOF
         touch "${INSTALLDIR}/etc/.extracted_portage"
     fi
