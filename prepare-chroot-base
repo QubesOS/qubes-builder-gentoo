@@ -15,8 +15,9 @@ FLAVOR="${3:-gnome}"
 [ -z "${CACHE_DIR}" ] && CACHE_DIR="/tmp"
 mkdir -p "${CACHE_DIR}"
 
-GPG_KEYRING="$(readlink -f ${CACHE_DIR}/gentoo-trustedkeys.gpg)"
-GPG_OPTS="--no-default-keyring --keyring $GPG_KEYRING"
+# GPG_KEYRING="$(readlink -f ${CACHE_DIR}/gentoo-trustedkeys.gpg)"
+# GPG_OPTS="--no-default-keyring --keyring $GPG_KEYRING"
+GPG_OPTS=""
 
 # shellcheck source=scripts/distribution.sh
 . ${TEMPLATE_CONTENT_DIR}/distribution.sh
@@ -29,7 +30,7 @@ if ! [ -f "${INSTALLDIR}/etc/.prepared_base" ]; then
     PORTAGE_DIR="${CACHE_DIR}/portage"
 
     echo "  --> Importing Gentoo keys..."
-    gpg $GPG_OPTS --import "${TEMPLATE_CONTENT_DIR}/../keys/gentoo-release.asc.20200704"
+    gpg $GPG_OPTS --import "${TEMPLATE_CONTENT_DIR}/../keys/gentoo-release.asc.20250806"
 
     ## STAGE3
     if ! [ -f "${INSTALLDIR}/etc/.extracted_stage3" ]; then
@@ -101,6 +102,7 @@ if ! [ -f "${INSTALLDIR}/etc/.prepared_base" ]; then
         cat >> "${INSTALLDIR}/etc/portage/make.conf" << EOF
 ACCEPT_KEYWORDS="amd64"
 ACCEPT_LICENSE="*"
+VIDEO_CARDS=""
 EOF
         touch "${INSTALLDIR}/etc/.extracted_portage"
     fi
@@ -156,9 +158,6 @@ EOF
 
     # Use app-alternatives
     chrootCmd "${INSTALLDIR}" "emerge ${EMERGE_OPTS} app-alternatives/{awk,bc,bzip2,cpio,gzip,lex,sh,tar,yacc}"
-
-    # Workaround for issue with building sys-apps/groff due to automake version
-    echo 'sys-apps/groff' > "${INSTALLDIR}"/etc/portage/package.mask/standard
 
     touch "${INSTALLDIR}/etc/.prepared_base"
 fi

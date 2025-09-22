@@ -1,1 +1,2 @@
-app-emulation/qubes-core-agent-linux networking
+app-emulation/qubes-core-agent-linux networking passwordless-root pandoc-bin
+app-emulation/qubes-core-qrexec pandoc-bin
