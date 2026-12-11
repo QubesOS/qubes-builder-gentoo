@@ -23,7 +23,7 @@ DIST_BUILD_DIR = /home/user
 ### Local variables
 RUN_AS_USER = user
 
-GENTOO_DISTFILES ?= http://distfiles.gentoo.org
+GENTOO_DISTFILES ?= https://distfiles.gentoo.org
 
 DEBUG ?= 0
 ifneq ($(DEBUG),0)
