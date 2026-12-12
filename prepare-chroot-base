@@ -23,7 +23,7 @@ GPG_OPTS="--no-default-keyring --keyring $GPG_KEYRING"
 
 if ! [ -f "${INSTALLDIR}/etc/.prepared_base" ]; then
     STAGE_FLAVOR="latest-stage3-amd64-systemd"
-    GENTOO_DISTFILES="${GENTOO_DISTFILES:-http://distfiles.gentoo.org}"
+    GENTOO_DISTFILES="${GENTOO_DISTFILES:-https://distfiles.gentoo.org}"
 
     STAGE_DIR="${CACHE_DIR}/stage"
     PORTAGE_DIR="${CACHE_DIR}/portage"
@@ -48,11 +48,15 @@ if ! [ -f "${INSTALLDIR}/etc/.prepared_base" ]; then
 
         echo "  --> Verifying Gentoo $DISTRO stage3..."
         pushd "$STAGE_DIR" || exit 1
-        if ! gpg $GPG_OPTS --verify "$STAGE_FILE.DIGESTS"; then
+        rm -f "$STAGE_FILE.DIGESTS.verified"
+        if ! gpg $GPG_OPTS --output "$STAGE_FILE.DIGESTS.verified" --decrypt "$STAGE_FILE.DIGESTS"; then
+            rm -f "$STAGE_FILE.DIGESTS.verified"
             echo "    --> Wrong signature for $STAGE_FILE"
             exit 1
         fi
-        if ! awk '/SHA512 HASH/{getline;print}' "$STAGE_FILE.DIGESTS" | sed '/CONTENTS/d' | sha512sum -c; then
+        STAGE_SHA512_LINE="$(awk -v f="$STAGE_FILE" '/# SHA512 HASH/{in_sha=1; next} /^#/{in_sha=0} in_sha && $2 == f {print; exit}' "$STAGE_FILE.DIGESTS.verified")"
+        rm -f "$STAGE_FILE.DIGESTS.verified"
+        if [ -z "$STAGE_SHA512_LINE" ] || ! printf '%s\n' "$STAGE_SHA512_LINE" | sha512sum --strict -c -; then
             echo "    --> Wrong checksum for $STAGE_FILE"
             exit 1
         fi
@@ -70,7 +74,7 @@ if ! [ -f "${INSTALLDIR}/etc/.prepared_base" ]; then
         # Download latest Portage
         echo "  --> Downloading latest Portage..."
         # we download the latest archive with a date
-        PORTAGE_LATEST="$(curl -s -L http://distfiles.gentoo.org/snapshots/ | grep -o 'portage.*.tar.bz2">' | sed 's/">//g; $d' | tail -1)"
+        PORTAGE_LATEST="$(curl -s -L "${GENTOO_DISTFILES}/snapshots/" | grep -o 'portage-[^"]*\.tar\.bz2">' | sed 's/">//g; $d' | tail -1)"
         if [ -z "$PORTAGE_LATEST" ]; then
             echo "    --> Cannot determinate latest Portage date"
             exit 1
@@ -124,6 +128,10 @@ EOF
     if [ -n "${GENTOO_MIRROR}" ]; then
         GENTOO_MIRROR_KEY="$(echo "${GENTOO_MIRROR}"+ | cut -d '+' -f2)"
         GENTOO_MIRROR="$(echo "${GENTOO_MIRROR}"+ | cut -d '+' -f1)"
+        if [ -z "${GENTOO_MIRROR_KEY}" ]; then
+            echo "Refusing GENTOO_MIRROR without +<GPG_KEY_FINGERPRINT> verification key."
+            exit 1
+        fi
         if [ -n "${GENTOO_MIRROR_KEY}" ]; then
             if [ -e "${TEMPLATE_CONTENT_DIR}/../keys/${GENTOO_MIRROR_KEY}.asc" ]; then
                 gpg $GPG_OPTS --import "${TEMPLATE_CONTENT_DIR}/../keys/${GENTOO_MIRROR_KEY}.asc"
